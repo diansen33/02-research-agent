@@ -1,0 +1,99 @@
+{
+  "moe-window": {
+    "action": "fix_counter",
+    "sources": [
+      {
+        "text": "After the client scoring-counter repair, formal P exited 0 with 32/32 complete and no scoring compile warning. 37 B32 samples and 128 rows versus earlier target 39 samples and 160 rows. Verify medians 412.69 and 379.97 ms; differing workload prevents a matched causal performance claim.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "scoring_recovered"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "matched_workload"
+    ]
+  },
+  "router-c4": {
+    "action": "fix_harness",
+    "sources": [
+      {
+        "text": "Fixed harness path, failure propagation and timeline validation, yielding 12 complete trials of 24 rows each. Candidate failed frozen gate: placement 0.875→1.0, P95 probe variance overlapped, whole TTFT P95 437.8→475.6 ms (+8.6%). Retain original inflight default.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "harness_complete",
+      "candidate_failed"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "candidate_retest"
+    ]
+  },
+  "agent-borrow": {
+    "action": "fix_lease",
+    "sources": [
+      {
+        "text": "Repaired lease value; 8 ranks passed intended checkpoint publish, borrow, retire and release event sequence, exit 0. This verifies the observed lifecycle only.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "pair_lifecycle"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "broader_lifecycle"
+    ]
+  },
+  "moe-capture": {
+    "action": "create_output",
+    "sources": [
+      {
+        "text": "After creating the output directory, two requested GDN captures at layer 0 existed with expected tensor shapes, valid nonzero elements. Supports capture tooling, not numeric or performance root cause.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "capture_valid"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "numeric_perf_validation"
+    ]
+  },
+  "router-c16": {
+    "action": "test_http",
+    "sources": [
+      {
+        "text": "Serial regression 24/24 after retaining initial flaky parallel failure; independent release binary and three-replica HTTP checks passed. Protected replica received no eligible requests, others received two each; exhaustion/unhealthy fallback passed and load reset. No independent performance conclusion.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "release_http"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "independent_perf"
+    ]
+  },
+  "agent-c1": {
+    "action": "name_fields",
+    "sources": [
+      {
+        "text": "Repaired named-field binding. One matched 16K pair, 8 ranks all show KV free slots 8192→16384 and later consume 16384-token checkpoint, four arms 3/3 quality, idle conservation, zero failures. Multi-round concurrent reuse was not verified.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "single_pair"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "multi_round_inflight"
+    ]
+  }
+}

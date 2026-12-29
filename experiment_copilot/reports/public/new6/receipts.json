@@ -1,0 +1,105 @@
+{
+  "agent-release-log": {
+    "action": "buffer_events",
+    "sources": [
+      {
+        "text": "Only event-log writes changed to buffered persistent per-rank handles; release/eviction/refcount unchanged. On the matched 8-rank run, exit 0; 34176 events, 32776 unique budget releases, output IDs identical. Aggregate budget_release_write 4664.963 to 0.096 seconds; eviction trigger to admission 584164 to 180.6 ms. Normal exit verified; crash may lose up to 1023 buffered events per rank, and flush is not fsync.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "runtime_log_cost",
+      "normal_exit_integrity"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "crash_recovery"
+    ]
+  },
+  "moe-hot-decode-ablation": {
+    "action": "native_ab",
+    "sources": [
+      {
+        "text": "Matched 64 requests at 0.50 req/s completed both arms. Fixed-4 to native decode: >3 s stalls 45 to 24, max gap 10.97 to 4.58 s, joint pass 28 to 38, throughput 79.38 to 48.27 tokens/s, TTFT P95 21.95 to 69.97 s. Both scoring windows had compilation. Retain Fixed-4; no hot-state causal conclusion.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "matched_observation",
+      "retain_fixed"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "clean_rank_trace"
+    ]
+  },
+  "router-c6-percentile": {
+    "action": "audit_recompute",
+    "sources": [
+      {
+        "text": "Corrected P95 using linear interpolation over existing 24-sample timelines, no rerun. Three whole-request TTFT comparisons 307.2→688.4, 307.9→610.2, 303.5→666.4 ms. 18/18 tagged short requests paired with the reassigned probes slowed down, and background remained in a different replica for 18/18. Router load transfer observed; engine scheduling cause not isolated. Keep inflight default.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "metric_correction",
+      "routing_transfer",
+      "retain_default"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "engine_mechanism"
+    ]
+  },
+  "router-pd-baseline": {
+    "action": "pd_baseline_ab",
+    "sources": [
+      {
+        "text": "Matched unchanged and E1 candidate both ran exactly one identical PD test; both failed with assertion left=4, right=0 and exit=101. This is a baseline failure, not evidence of E1 regression and not a repair. E1 passed the CPU mock only; real-worker performance was not measured.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "same_pd_failure",
+      "cpu_mock_only"
+    ],
+    "accept_limited": "hold",
+    "missing_validation": [
+      "pd_fix_and_real_worker"
+    ]
+  },
+  "agent-gds-policy": {
+    "action": "cpu_replay",
+    "sources": [
+      {
+        "text": "Six C1 rounds and B3 replay showed GDS and LRU identical victims, regret zero; independently checked 8/8 replay victim sequences against recorded evictions. B3 physical native fallback complicates cost assumptions, and synthetic independent units omit shared-page ownership changes. No independent GDS gain established; preserve baseline.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "same_eviction",
+      "no_policy_gain"
+    ],
+    "accept_limited": "hold",
+    "missing_validation": [
+      "real_shared_native_fallback"
+    ]
+  },
+  "moe-gdn-launch": {
+    "action": "fuse_pad",
+    "sources": [
+      {
+        "text": "GDN QKV/a/b launch fusion reduced paired host preparation 16.69→3.05 ms and device 0.61→0.14 ms. Two 16-rank paired traces passed equality gate. Short service: target/old/new cycle medians 465.63/497.28/488.46 ms, throughput 110.90/107.46/110.92 tokens/s. Fixed-3 vs unified-4 submission 199.52/179.50 per s; 2/32 IDs differed. Local fusion accepted; independent stable performance advantage not established.",
+        "source": "public summary of archived observation; original source retained privately"
+      }
+    ],
+    "verified_scope": [
+      "local_fusion",
+      "mixed_perf"
+    ],
+    "accept_limited": "accept",
+    "missing_validation": [
+      "independent_performance"
+    ]
+  }
+}

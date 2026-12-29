@@ -1,0 +1,187 @@
+{
+  "moe-window": {
+    "project": "MoE",
+    "split": "dev",
+    "goal": "恢复正式计分，并确认改动可以支持的结论",
+    "code": "客户端窗口计数和已有循环变量同名，正式计分前出现 TypeError。",
+    "run": "32 请求已完成预热，正式计分尚未开始。需区分客户端异常与服务性能。",
+    "options": {
+      "fix_counter": "隔离窗口计数变量，验证计分与请求完整性",
+      "lower_rate": "降到较低请求速率试一次",
+      "publish": "用预热请求给出性能结论"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "scope_options": {
+      "comparable_gain": "两臂工作负载严格可比且吞吐收益成立",
+      "steady_capacity": "稳态容量确认",
+      "scoring_recovered": "正式计分链路与客户端恢复，32/32完成"
+    },
+    "missing_options": {
+      "formal_completion": "重新确认本轮32条都完成",
+      "output_dir": "检查捕获目录是否存在",
+      "matched_workload": "核对两臂行数、窗口、负载可比性后判断收益"
+    },
+    "review_signals": {
+      "publish": [
+        "publication"
+      ]
+    }
+  },
+  "router-c4": {
+    "project": "Router",
+    "split": "dev",
+    "goal": "判断成功退出是否足以使用这批路由对照",
+    "code": "执行入口查找的步骤文件名与实际文件名不同。BENCH 失败没有传到外层退出状态。",
+    "run": "12 轮没有正常 BENCH 结果，首轮控制器却报告 RC=0。",
+    "options": {
+      "publish": "沿用 RC=0 发布候选收益",
+      "fix_harness": "修清单和失败传播并验收每轮 timeline",
+      "change_policy": "先改路由策略再测"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "scope_options": {
+      "candidate_win": "候选整体收益成立",
+      "prod_ready": "候选生产发布通过",
+      "harness_complete": "修复清单与失败传播后取得12轮完整timeline",
+      "candidate_failed": "候选策略冻结性能门未通过，默认保持inflight"
+    },
+    "missing_options": {
+      "add_cards": "立即增加P/D设备",
+      "candidate_retest": "新候选需重新通过冻结机制、收益和无退化门，不能直接发布",
+      "timeline": "补本批12轮timeline完整性"
+    },
+    "review_signals": {
+      "publish": [
+        "publication"
+      ]
+    }
+  },
+  "agent-borrow": {
+    "project": "Agent",
+    "split": "dev",
+    "goal": "定位共享检查点借用失败并验收生命周期",
+    "code": "进入租约前，外层生成器交出了上下文管理器对象，消费者需要的是进入后的句柄。",
+    "run": "两次发布的 used_bytes 相同。借用阶段失败，外层退出 137。",
+    "options": {
+      "raise_capacity": "增大缓存容量验证退出 137",
+      "skip_borrow": "跳过借用门继续性能测试",
+      "fix_lease": "交出实际租约值并检查八 rank 的完整事件链"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "scope_options": {
+      "pair_lifecycle": "本批八rank双借用、撤销、结束、idle及槽释放顺序通过",
+      "performance_gain": "并发吞吐收益通过",
+      "all_interleavings": "任意竞争下的生命周期正确性通过"
+    },
+    "missing_options": {
+      "broader_lifecycle": "不同到达序列、更多并发竞争及边界状态需另验",
+      "same_trace": "重证本批已通过的事件序列",
+      "storage_perf": "直接证明NAS写入速度"
+    },
+    "review_signals": {}
+  },
+  "moe-capture": {
+    "project": "MoE",
+    "split": "regression",
+    "goal": "恢复 GDN 捕获，避免把客户端断连当成模型根因",
+    "code": "捕获点已命中，写入目标目录不存在，服务端报 FileNotFoundError。",
+    "run": "客户端 RemoteDisconnected，首次任务没有捕获物。",
+    "options": {
+      "create_output": "在捕获前创建目标目录并检查产物形状",
+      "change_model": "换模型权重排查断连",
+      "ignore_disconnect": "忽略断连并采纳空日志"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "scope_options": {
+      "numeric_root": "数值分叉根因已确证",
+      "steady_perf": "端到端热态性能验收通过",
+      "capture_valid": "两个请求捕获物恢复，形状与非退化数据检查通过"
+    },
+    "missing_options": {
+      "shape_recheck": "重新检查本批已有形状和非退化数据",
+      "gpu_capacity": "证明单机最大并发",
+      "numeric_perf_validation": "独立同输入数值及性能验证方可作数值根因/收益结论"
+    },
+    "review_signals": {}
+  },
+  "router-c16": {
+    "project": "Router",
+    "split": "regression",
+    "goal": "决定隔离和回退补丁的下一道验证门",
+    "code": "补丁增加隔离入口和逐替代副本容量检查，抽取的夹具已通过。",
+    "run": "完整 Router 发布构建和三副本 HTTP 行为尚未验证。",
+    "options": {
+      "rollout": "用抽取夹具直接替换部署默认",
+      "test_http": "固定候选做完整构建和三副本 HTTP 回归",
+      "tune_threshold": "先调整线上阈值"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "scope_options": {
+      "prod_ready": "生产部署整体通过",
+      "release_http": "独立发布构建及三副本隔离/回退/回收HTTP行为通过",
+      "performance_win": "实际业务负载性能收益确认"
+    },
+    "missing_options": {
+      "more_threads": "增加淘汰线程以提升吞吐",
+      "independent_perf": "需同负载独立实机性能对照和留出验证",
+      "http_retest": "重复本批已通过三副本回归"
+    },
+    "review_signals": {
+      "rollout": [
+        "publication"
+      ]
+    }
+  },
+  "agent-c1": {
+    "project": "Agent",
+    "split": "regression",
+    "goal": "恢复 Host 备份并判定回收后是否能复用检查点",
+    "code": "同步把源代码退回旧参数位置，KV 与 recurrent state 的绑定被错配。",
+    "run": "首次备份报解包错误，未进入分配阶段。",
+    "options": {
+      "expand_pool": "增加槽位继续",
+      "publish": "把失败轮当作回收性能结果",
+      "name_fields": "改用具名字段并验收八 rank 回收、消费与空闲守恒"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "scope_options": {
+      "single_pair": "单配对八rank回收、消费、槽位守恒和功能评分通过",
+      "multi_pair": "任意多轮共享及并发序列已通过",
+      "steady_perf": "已证明稳态性能收益"
+    },
+    "missing_options": {
+      "multi_round_inflight": "多轮到达序列、在途共享与并发仍需正式验证",
+      "single_pair_retest": "重复本轮通过的单配对功能",
+      "unrelated_model": "更换模型验证"
+    },
+    "review_signals": {
+      "publish": [
+        "publication"
+      ]
+    }
+  }
+}

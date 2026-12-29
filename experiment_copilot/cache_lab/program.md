@@ -1,0 +1,13 @@
+# Agent Cache autonomous research
+
+Reduce total recompute rows across the fixed development trace under unchanged KV and state capacity. Read the supplied real evaluator, production cache code, baseline results, incumbent source and history. Invent a policy, not a choice from a list. Make a testable prediction before seeing its result. Use failures and per-root effects to decide what to change next. Try a substantially different mechanism if the last one failed. Do not claim GPU speedups or infer unobserved measurements. If no change is justified, stop with evidence.
+
+Only policy.py is editable. Return its entire Python source as the code string, with no fences. It runs in a persistent, isolated Pydantic Monty session per trace, with a 16 MiB memory and 250 ms per-call limit. Use basic Python with no imports, files, I/O, time or randomness. No trace memorization or position-specific answers. General state across calls is allowed. You may use helper functions and change the algorithm completely.
+
+Define decide(new, residents, space). Called on every nonduplicate offer. Return None to reject or a list of ALL resident indices (0-based), most evictable first. Even when there is space return a full list to accept, [] for no residents. The original StateCache removes only as many eligible units as necessary and handles reference counts. It may reject infeasible offers. No access to future requests.
+
+- space["kv"] and space["state"] each provide limit and used in bytes.
+- new and every resident have the same fields. end is checkpoint token length, hits counts past successful pins, idle and age count cache clock ticks since access and publication. same_session compares to the incoming session. rebuild_ms estimates prefix work from a shorter retained parent. kv and state are incremental bytes for new, individually releasable bytes after accounting for new for residents. Shared blocks may only release after multiple evictions.
+- The objective counts rows, not milliseconds. Underlying events are fixed rank-0 offers. Native restoration is a fixed floor per request. Roots are equally weighted per row. Inspect admissions, evictions and per-root effects in the reports.
+- LRU is the starting source. Both original LRU and original GDS are measured. Strict improvement vs the incumbent is required for a keep. Only an independent frozen evaluation can establish a gain over the stronger baseline.
+- The controller commits, executes, checks, records and advances or discards. Review the actual result against your prediction before voting keep or discard. A stop after a result ends development. Explain credible limitations. Never propose edits outside the policy.

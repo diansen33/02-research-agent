@@ -1,0 +1,5 @@
+{
+  "development": {"moe-mixed-400": ["capacity-after-1", "capacity-after-2", "capacity-after-5"]},
+  "regression": {"router-c7": ["router-c7-transfer"]},
+  "holdout": {}
+}

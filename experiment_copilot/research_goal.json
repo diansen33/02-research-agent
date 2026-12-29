@@ -1,0 +1,39 @@
+{
+  "id": "mixed-rd-01",
+  "parent": "moe-capacity-ssh-01",
+  "goal": "在双副本 Mixed 稳态负载下，区分计分期编译污染与持续过载。若历史证据不足，提出最能改变容量决定的一组实验，若证据已足够或成本过高则停止。",
+  "dataset": "mixed-test-400",
+  "scope": "proposal_only",
+  "metric": "goodput",
+  "min_attainment": 0.9,
+  "baseline": {
+    "rate": 0.6,
+    "slots": 20,
+    "warmup": "original"
+  },
+  "space": {
+    "rate": [
+      0.56,
+      0.58,
+      0.6,
+      0.63,
+      0.665
+    ],
+    "slots": [
+      16,
+      20
+    ],
+    "warmup": [
+      "original",
+      "cover_observed_kernels"
+    ]
+  },
+  "wall_budget_s": 7200,
+  "gpu_hours": 32,
+  "devices": 16,
+  "startup_s": 240,
+  "cleanup_s": 60,
+  "reserve_per_arm_s": 1050,
+  "tail_limit_ms": 3000,
+  "limit": 3
+}

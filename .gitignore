@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.venv*/
+research_inputs/
+runs/
+logs/
+results/
+*.db
+*.sqlite*
+*.log
+*.pth
+*.safetensors
+experiment_copilot/reports/*
+!experiment_copilot/reports/public/
+!experiment_copilot/reports/public/**

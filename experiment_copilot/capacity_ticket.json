@@ -1,0 +1,23 @@
+{
+  "id": "moe-capacity-archive-01",
+  "goal": "双副本每副本 20 槽，找出有 400 请求稳态证据支持的最高 Mixed 到达率，未证实则不发布容量。",
+  "mode": "archive_only",
+  "archive": "../../01-hybrid-moe/remote_pull_20261227",
+  "model": "Qwen3.6-35B-A3B",
+  "replicas": 2,
+  "slots": 20,
+  "routing": "least",
+  "rates": [
+    0.6,
+    0.63,
+    0.665
+  ],
+  "wall_budget_s": 7200,
+  "gpu_hours": 32,
+  "devices": 16,
+  "startup_reserve_s": 240,
+  "cleanup_reserve_s": 60,
+  "window_reserve_s": 1050,
+  "threshold": 0.9,
+  "limit_per_rate": 2
+}

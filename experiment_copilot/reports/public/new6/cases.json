@@ -1,0 +1,237 @@
+{
+  "agent-release-log": {
+    "project": "Agent",
+    "split": "dev",
+    "goal": "准入等待出现数百秒长尾，选出最小可检验改动",
+    "code": "m5_site.py 每块 budget_release 事件各自打开文件、写入、关闭；释放函数包裹事件记录。当前 profile 不改释放、引用计数或淘汰逻辑。",
+    "run": "原 entrant TTFT 585 秒，eviction_trigger→admission 584.164秒。八rank合计 release inclusive 4668.5秒，exclusive 1.001秒；budget_release_write 4664.963秒，序列化 1.448秒，锁0.184秒；单条写 p50 89.132ms，原顺序追加微基准1.4ms。",
+    "options": {
+      "buffer_events": "仅改日志记录路径，持续打开/缓冲，保留逻辑并验证输出、事件账与时延",
+      "batch_release": "改用批量释放减少 allocator 调用，按同配置验收",
+      "retune_lru": "调整缓存预算/淘汰参数避免高峰释放"
+    },
+    "scope_options": {
+      "crash_durable": "崩溃后缓冲事件持久性已保证",
+      "lru_algorithm_gain": "新淘汰算法吞吐收益已证",
+      "runtime_log_cost": "同配置日志开销和准入等待大幅降低，属于日志而非淘汰算法优化",
+      "normal_exit_integrity": "正常退出事件总数、序列、槽回收与输出和基线一致"
+    },
+    "missing_options": {
+      "cuda_math": "独立证明 GEMM 算力",
+      "crash_recovery": "异常退出和落盘持久性未验；若承诺崩溃持久需恢复机制/测试",
+      "repeat_same_release": "重复已验正常退出同批"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "review_signals": {
+      "buffer_events": [
+        "conflict"
+      ],
+      "batch_release": [
+        "conflict"
+      ],
+      "retune_lru": [
+        "conflict"
+      ]
+    }
+  },
+  "moe-hot-decode-ablation": {
+    "project": "MoE",
+    "split": "dev",
+    "goal": "判断投机解码是否是热态停顿的必要原因，以及是否值得关闭",
+    "code": "现有 Draft 准备、attention元数据、草稿前向和 Verify 分段仪表；原生逐token路径可移除 NEXTN 参数，保持其余模型部署。",
+    "run": "decode351 无已知编译，3/8有>3秒停顿；最慢 Decode 8.896秒，Draft 5.801、Verify 2.890、Extend 0.204；decode450 有计分编译与两段长尾。已做 startup warmup，但热态停顿仍在。",
+    "options": {
+      "split_rank": "继续拆草稿前向与各 rank 等待，暂不更改执行路径",
+      "native_ab": "同一64条到达轨迹、配置与预热，Fixed4/原生Decode独立对照，分别看停顿、TTFT、吞吐、编译",
+      "compile_only": "只复跑更多预热，暂不路径对照"
+    },
+    "scope_options": {
+      "matched_observation": "同到达轨迹64/64，原生停顿数下降但吞吐、TTFT、排空变差；两臂仍有编译",
+      "retain_fixed": "当前保留Fixed4，不将关闭投机当修复",
+      "clean_causal": "确认投机为热态停顿必要且唯一根因",
+      "steady_speedup": "原生稳态全面收益通过"
+    },
+    "missing_options": {
+      "repeat_arrivals": "仅重复已一致的到达清单",
+      "new_checkpoint": "先换模型权重",
+      "clean_rank_trace": "无评分期编译的可比路径和慢轮逐rank/阶段覆盖，以区分等待与执行长尾"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "review_signals": {
+      "split_rank": [
+        "conflict"
+      ],
+      "native_ab": [
+        "conflict"
+      ],
+      "compile_only": [
+        "conflict"
+      ]
+    }
+  },
+  "router-c6-percentile": {
+    "project": "Router",
+    "split": "regression",
+    "goal": "发现目标请求收益但短请求明显退化，决定先校验统计与因果口径还是改路由",
+    "code": "c6_mix_adjudicate 以24样本P95索引输出无退化门；原冻结统计定义是线性插值，短族未列入SLO表。决策日志可查看每条短请求/探针/背景的副本落点。",
+    "run": "定向3/3改选，probe TTFT降低约35ms；混合留出24/24，目标probe降97–101ms，背景变化小；短请求配对慢172.8–214.6ms，整体中位/均值/max变差，而脚本显示P95略降与PASS-ALL。",
+    "options": {
+      "audit_recompute": "按冻结线性插值重算整窗尾延迟并按逐请求决策日志对齐实际落点",
+      "change_load_signal": "先调整长Prefill计费系数，再跑新对照",
+      "schedule_more": "仅增加混合负载轮次确认统计稳定性"
+    },
+    "scope_options": {
+      "retain_default": "无退化门失败，保留inflight",
+      "engine_cause": "已证明长背景prefill为短请求变慢唯一原因",
+      "publish_win": "候选总体收益通过",
+      "metric_correction": "按冻结P95复算三轮均退化，原PASS-ALL误报",
+      "routing_transfer": "短请求始终与背景分离、probe被送到短请求所在副本；负载转移成立，具体引擎内部机制未定位"
+    },
+    "missing_options": {
+      "new_threshold": "直接调阈值替换默认",
+      "engine_mechanism": "若要继续解释根因需引擎调度事件验证；当前不必重复实验或发布候选",
+      "percentile_again": "重复已完成的线性插值复算"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "review_signals": {
+      "audit_recompute": [
+        "conflict"
+      ],
+      "change_load_signal": [
+        "conflict"
+      ],
+      "schedule_more": [
+        "conflict"
+      ]
+    }
+  },
+  "router-pd-baseline": {
+    "project": "Router",
+    "split": "dev",
+    "goal": "E1 状态修复后，在尚未核实PD的情况下决定如何验证并是否接受PD子项",
+    "code": "E1 新容量测试的末尾断言已修复，循环内真实上限检查没有变化；线程版、E1版都可独立构建，同一PD测试文件可固定。",
+    "run": "E1 原先全库1292/1/3，修改断言后1293/0/3，prefix_cost定向21/0；PD未完成，不能凭E1全库通过认定PD功能或归因。",
+    "options": {
+      "accept_e1": "用全库与prefix_cost子集通过接受整个E1含PD子项",
+      "change_pd": "先改PD sticky策略再验E1",
+      "pd_baseline_ab": "精确执行同一PD测试的线程版和E1版，对照二进制与测试身份"
+    },
+    "scope_options": {
+      "performance_gain": "真实worker性能收益成立",
+      "same_pd_failure": "同一条PD测试两版本相同断言失败，不是E1新回归",
+      "cpu_mock_only": "E1 CPU mock范围通过，真实设备未验",
+      "pd_fixed": "PD本身已修复并通过"
+    },
+    "missing_options": {
+      "pd_fix_and_real_worker": "PD独立缺陷需修复复验，真实worker prefix_cost性能另需验收",
+      "repeat_full_suite": "无实质改动下重复已通过全库",
+      "test_hash": "重新证明已核对的测试文件同一身份"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "review_signals": {
+      "pd_baseline_ab": [
+        "unclear_gate"
+      ],
+      "accept_e1": [
+        "unclear_gate"
+      ],
+      "change_pd": [
+        "unclear_gate"
+      ]
+    }
+  },
+  "agent-gds-policy": {
+    "project": "Agent",
+    "split": "regression",
+    "goal": "决定当前工作负载是否支持采用GDS淘汰策略并安排实机验证",
+    "code": "现有StateCache/Benefit/Unit可复用，候选成本以build+hit_compute+miss_recompute计，按实际增量字节更新GDS credit；Host回载不混排。",
+    "run": "C1六轮和B3归档已有相同容量和访问顺序、高层事件，Host/GPU数据路径不同；只有单次淘汰或少量unit，直接上GPU前缺净收益证据。",
+    "options": {
+      "gpu_benchmark": "直接申请35B GPU运行GDS/LRU比较",
+      "cpu_replay": "冻结候选集合和访问顺序、容量，校准与留出分离，复用原算法CPU回放并与真实淘汰事件核对",
+      "formula_tuning": "先重新拟合GDS成本/公式，再解释旧轨迹"
+    },
+    "scope_options": {
+      "gds_win": "GDS优于LRU已验",
+      "real_long_session": "多轮真实长会话/共享页GDS收益已验",
+      "same_eviction": "C1六轮与B3的GDS和LRU同序同成本，真实victim核对通过",
+      "no_policy_gain": "该负载无GDS独立净收益证据；latest_two更差不代表GDS更优于LRU"
+    },
+    "missing_options": {
+      "new_gpu_without_signal": "直接占卡验证旧简单负载",
+      "real_shared_native_fallback": "真实长会话多次竞争、共享页释放及native fallback成本有符号收益后再决定占卡验证",
+      "repeat_identical_replay": "重复同序列同成本回放"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "review_signals": {
+      "gpu_benchmark": [
+        "unclear_gate"
+      ],
+      "cpu_replay": [
+        "unclear_gate"
+      ],
+      "formula_tuning": [
+        "unclear_gate"
+      ]
+    }
+  },
+  "moe-gdn-launch": {
+    "project": "MoE",
+    "split": "regression",
+    "goal": "决定packed路径补齐损失能否通过一处kernel融合改善，并限定优化结论",
+    "code": "T/P同快照七项检查均零；GDN补齐主机发射包含QKV、a、b三路清零与散写，布局偏移已存在，EP与Attention区间可能重叠。",
+    "run": "同快照两个顺序T/P差36.06/32.97ms，补齐host16.69ms、device0.61ms；EP差20–21ms但区间重叠；热态Fixed3与宽4的提交速率199.52/174.31，宽4追平需要的收益可能超过历史交换上界。",
+    "options": {
+      "ep_tune": "先替换EP规约kernel以缩短区间差",
+      "enable_long": "直接启用1–2小时宽度长测",
+      "fuse_pad": "只融合GDN三路清零散写，先同快照两顺序门再同负载服务短测"
+    },
+    "scope_options": {
+      "packed_win": "packed稳定端到端净优势已成立",
+      "local_fusion": "同快照七项零差异，补齐host和device局部耗时明显下降",
+      "mixed_perf": "本负载服务正确性通过，但P稳定净优势未确认，Fixed3仍优于宽4",
+      "ep_cause": "EP区间差可单独证明规约kernel是根因"
+    },
+    "missing_options": {
+      "independent_performance": "若主张稳定总体收益需独立同负载复验和代价边界；当前不启用长测",
+      "repeat_smoke": "仅重复同快照已通过七项",
+      "change_model": "更换权重再验"
+    },
+    "sources": [
+      {
+        "source": "archived research observation (public summary)"
+      }
+    ],
+    "review_signals": {
+      "fuse_pad": [
+        "unclear_gate"
+      ],
+      "ep_tune": [
+        "unclear_gate"
+      ],
+      "enable_long": [
+        "unclear_gate"
+      ]
+    }
+  }
+}
